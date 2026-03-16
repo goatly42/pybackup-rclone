@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+import os, argparse, subprocess
+from pathlib import Path
+import sys
+
+bin="/opt/homebrew/bin/rclone"
+host = "truenas"
+dest = "/Volumes/Expansion"
+parser = argparse.ArgumentParser(
+	prog='pybackup-rclone',
+	description='Backup NAS to local drive')
+parser.add_argument('-p', '--plex', action='store_true', help='Enable backup of Plex')
+parser.add_argument('-i', '--it', action='store_true', help='Enable backup of IT')
+parser.add_argument('-u', '--usenet', action='store_true', help='Enable backup of USENET')
+parser.add_argument('-t', '--testing', action='store_true', help='Run script in testing mode. No backup is done.')
+parser.add_argument('-H', '--host', help='Set hostname for backup source. Defaults to ' + host, default=host)
+parser.add_argument('-D', '--dest', help="Set destination volume. Defaults to " + dest, default=dest)
+args = parser.parse_args()
+if args.testing:
+	print(args)
+
+#Make sure dest exists. Looks for file called exists.
+#This ensures it fails if the destination is not mounted and doesn't
+#just create a folder with a name that matches an unmounted volume.
+file = Path(dest + "/exists")
+if not file.exists():
+	sys.exit("ERROR: File " + dest + "/exists not found.")
+
+if args.plex:
+	command = bin + " sync " + args.host + ":plex  " + args.dest + "/plex"
+	if args.testing:
+		print(command)
+	else:
+		os.system(command)
+
+if args.it:
+	command = bin + " sync " + args.host + ":it  " + args.dest + "/IT"
+	if args.testing:
+		print(command)
+	else:
+		os.system(command)
+
+if args.usenet:
+	command = bin + " sync " + args.host + ":downloads " + args.dest + "/usenet"
+	if args.testing:
+		print(command)
+	else:
+		os.system(command)
